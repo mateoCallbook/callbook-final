@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Prueba Técnica Callbook</title>
+    <style>
+        body { font-family: sans-serif; display: flex; justify-content: center; padding-top: 20px; background-color: #f4f4f9; }
+        form { background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); width: 320px; display: flex; flex-direction: column; gap: 12px; }
+        h2 { text-align: center; color: #333; margin-top: 0; }
+        label { font-size: 14px; color: #555; font-weight: bold; margin-bottom: -5px;}
+        input { padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; }
+        button { margin-top: 10px; padding: 12px; background-color: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; font-weight: bold; }
+        button:hover { background-color: #218838; }
+        button:disabled { background-color: #ccc; }
+    </style>
+</head>
+<body>
+    <form id="callForm">
+        <h2>Solicitar Llamada IA</h2>
+        
+        <label>Nombre:</label>
+        <input type="text" id="name" placeholder="Tu nombre" required>
+        
+        <label>Teléfono :</label>
+        <input type="tel" id="phone" placeholder="3001234567" required>
+
+        <label>Edad:</label>
+        <input type="number" id="age" placeholder="Ej: 25" required>
+
+        <label>Dirección:</label>
+        <input type="text" id="address" placeholder="Ej: Calle 123 #45-67" required>
+
+        <label>Comida Favorita:</label>
+        <input type="text" id="food" placeholder="Ej: Pizza" required>
+
+        <button type="submit" id="btnSubmit">📞 Solicitar Llamada</button>
+    </form>
+
+    <script>
+        document.getElementById('callForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btnSubmit');
+            const originalText = btn.innerText;
+            btn.disabled = true;
+            btn.innerText = 'Enviando...';
+
+            // Recopilamos todos los datos nuevos
+            const data = {
+                name: document.getElementById('name').value,
+                phone: document.getElementById('phone').value,
+                age: document.getElementById('age').value,       // Nuevo
+                address: document.getElementById('address').value, // Nuevo
+                food: document.getElementById('food').value      // Nuevo
+            };
+
+            try {
+                const response = await fetch('http://localhost:3000/make-call', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    alert('✅ Datos enviados. La IA te llamará pronto.');
+                } else {
+                    alert('❌ Error: ' + (result.message || 'Algo salió mal'));
+                }
+            } catch (err) {
+                console.error(err);
+                alert('⚠️ Error de conexión con el servidor local.');
+            } finally {
+                btn.disabled = false;
+                btn.innerText = originalText;
+            }
+        });
+    </script>
+</body>
+</html>
